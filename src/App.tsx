@@ -62,6 +62,31 @@ function App() {
   const [isSearching, setIsSearching] = useState(false);
   const [showMenu, setShowMenu] = useState(false);
 
+  // Handle click outside to close menu
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (showMenu) {
+        const target = event.target as HTMLElement;
+        const menuButton = document.querySelector('.chat-menu-button-inside');
+        const menuDropdown = document.querySelector('.chat-menu-dropdown');
+
+        if (menuButton && menuDropdown &&
+            !menuButton.contains(target) &&
+            !menuDropdown.contains(target)) {
+          setShowMenu(false);
+        }
+      }
+    };
+
+    if (showMenu) {
+      document.addEventListener('mousedown', handleClickOutside);
+    }
+
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, [showMenu]);
+
   // Auto-scroll to bottom when new messages are added
   useEffect(() => {
     if (currentPage === 'chat') {
@@ -387,7 +412,7 @@ function App() {
               <input
                 id="user-input"
                 type="text"
-                placeholder="🎤 Ask me anything..."
+                placeholder="�� Ask me anything..."
                 value={inputValue}
                 onChange={(e) => setInputValue(e.target.value)}
                 disabled={isLoading}
@@ -397,7 +422,11 @@ function App() {
               {/* Three Dots Menu Inside Input */}
               <button
                 type="button"
-                onClick={() => setShowMenu(!showMenu)}
+                onClick={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  setShowMenu(!showMenu);
+                }}
                 className="chat-menu-button-inside"
               >
                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth="1.5" stroke="currentColor" className="w-5 h-5">
