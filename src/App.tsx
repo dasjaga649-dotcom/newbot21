@@ -488,9 +488,27 @@ const BotMessage: React.FC<{
         {/* Main Answer */}
         {message.text && (
           <div className="p-4 rounded-xl prose text-gray-800">
-            <div dangerouslySetInnerHTML={{
-              __html: marked(renderIcons(renderTables(preprocessResponse(message.text), response?.tables || []))) as string
-            }} />
+            <div
+              dangerouslySetInnerHTML={{
+                __html: marked(renderIcons(renderTables(preprocessResponse(message.text), response?.tables || []))) as string
+              }}
+              onLoad={(e) => {
+                // Add error handlers to all images in the markdown content
+                const images = (e.target as HTMLElement).querySelectorAll('img');
+                images.forEach(img => {
+                  img.addEventListener('error', () => {
+                    if (img.src !== 'https://hutechsolutions.com/wp-content/uploads/2024/08/hutech-logo-1.svg') {
+                      console.log('Markdown image failed to load, using default Hutech logo:', img.src);
+                      img.src = 'https://hutechsolutions.com/wp-content/uploads/2024/08/hutech-logo-1.svg';
+                      img.style.maxHeight = '4rem';
+                      img.style.objectFit = 'contain';
+                      img.style.backgroundColor = '#f9fafb';
+                      img.style.padding = '0.5rem';
+                    }
+                  });
+                });
+              }}
+            />
           </div>
         )}
 
