@@ -58,23 +58,50 @@ function App() {
   ]);
   const [inputValue, setInputValue] = useState('');
   const [isLoading, setIsLoading] = useState(false);
-  const [currentPage, setCurrentPage] = useState<'client' | 'chat'>('client');
+  const [isTransitioning, setIsTransitioning] = useState(false);
   const [isSearching, setIsSearching] = useState(false);
   const [showMenu, setShowMenu] = useState(false);
+  const [chatStarted, setChatStarted] = useState(false);
+  const [searchBarMoved, setSearchBarMoved] = useState(false);
+
+  // Handle click outside to close menu
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (showMenu) {
+        const target = event.target as HTMLElement;
+        const menuButton = document.querySelector('.chat-menu-button-inside');
+        const menuDropdown = document.querySelector('.chat-menu-dropdown');
+
+        if (menuButton && menuDropdown &&
+            !menuButton.contains(target) &&
+            !menuDropdown.contains(target)) {
+          setShowMenu(false);
+        }
+      }
+    };
+
+    if (showMenu) {
+      document.addEventListener('mousedown', handleClickOutside);
+    }
+
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, [showMenu]);
 
   // Auto-scroll to bottom when new messages are added
   useEffect(() => {
-    if (currentPage === 'chat') {
+    if (chatStarted && messages.length > 0) {
       const scrollToBottom = () => {
         window.scrollTo({
           top: document.body.scrollHeight,
           behavior: 'smooth'
         });
       };
-      // Small delay to ensure DOM is updated
-      setTimeout(scrollToBottom, 100);
+      // Small delay to ensure DOM is updated and transition completed
+      setTimeout(scrollToBottom, 200);
     }
-  }, [messages, currentPage]);
+  }, [messages, chatStarted]);
 
   const questionCards: QuestionCard[] = [
     {
@@ -131,15 +158,40 @@ function App() {
     const messageText = query || inputValue.trim();
     if (!messageText) return;
 
-    // Add searching animation
-    setIsSearching(true);
-    
-    // Navigate to chat page
-    setTimeout(() => {
-      setCurrentPage('chat');
-      setIsSearching(false);
-    }, 800);
+    // If first message, start the transition animation
+    if (!chatStarted) {
+      setIsSearching(true);
+      setIsTransitioning(true);
 
+      // Start animations: slide away content and move search bar
+      setTimeout(() => {
+        setSearchBarMoved(true);
+        setIsSearching(false);
+      }, 300);
+
+      // Complete transition and show chat
+      setTimeout(() => {
+        setChatStarted(true);
+        setIsTransitioning(false);
+      }, 1200);
+
+      // Add user message after transition
+      setTimeout(() => {
+        const userMessage: Message = {
+          id: Date.now(),
+          text: messageText,
+          isUser: true,
+          timestamp: new Date()
+        };
+        setMessages(prev => [...prev, userMessage]);
+        setInputValue('');
+        handleBotResponse(messageText);
+      }, 1500);
+
+      return;
+    }
+
+    // For subsequent messages, add immediately
     const userMessage: Message = {
       id: Date.now(),
       text: messageText,
@@ -149,6 +201,10 @@ function App() {
 
     setMessages(prev => [...prev, userMessage]);
     setInputValue('');
+    handleBotResponse(messageText);
+  };
+
+  const handleBotResponse = async (messageText: string) => {
     setIsLoading(true);
 
     try {
@@ -157,7 +213,7 @@ function App() {
         headers: {
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify({ query: messageText }),
+        body: JSON.stringify({ query: messageText })
       });
 
       if (!response.ok) {
@@ -167,7 +223,7 @@ function App() {
 
       const data = await response.text();
       let botResponse: BotResponse;
-      
+
       try {
         const jsonResponse = JSON.parse(data);
         if (jsonResponse.response) {
@@ -190,9 +246,36 @@ function App() {
       setMessages(prev => [...prev, botMessage]);
     } catch (error) {
       console.error('Error sending message:', error);
+
+      // Provide a more helpful error message and demo response
+      let errorText = "I'm currently in demo mode as the backend server is not available.";
+      let demoResponse = "";
+
+      if (error instanceof Error) {
+        if (error.message.includes('Failed to fetch') || error.message.includes('fetch') || error.message.includes('NetworkError')) {
+          errorText = "I'm currently in demo mode as the backend server is not available.";
+        } else {
+          errorText = "I'm currently in demo mode due to a connection issue.";
+        }
+      } else {
+        errorText = "I'm currently in demo mode due to an unexpected issue.";
+      }
+
+      // Provide demo responses based on the question
+      const lowerQuery = messageText.toLowerCase();
+      if (lowerQuery.includes('founder') || lowerQuery.includes('ceo')) {
+        demoResponse = "\n\n**Demo Response:**\nI'd be happy to tell you about our founder and CEO! However, I need to connect to our database to provide you with the most current information about our leadership team.";
+      } else if (lowerQuery.includes('office') || lowerQuery.includes('location')) {
+        demoResponse = "\n\n**Demo Response:**\nWe have offices in multiple locations. To get the exact addresses and contact information, I need to access our office database.";
+      } else if (lowerQuery.includes('service')) {
+        demoResponse = "\n\n**Demo Response:**\nWe provide a wide range of technology services including software development, consulting, and digital transformation. For detailed service information, I need to connect to our services database.";
+      } else {
+        demoResponse = "\n\n**Demo Response:**\nThank you for your question! In a live environment, I would search our knowledge base to provide you with accurate, up-to-date information.";
+      }
+
       const errorMessage: Message = {
         id: Date.now() + 1,
-        text: "Sorry, I'm having trouble connecting to the server. Please make sure your backend is running on http://localhost:3001",
+        text: errorText + demoResponse + "\n\n*To enable full functionality, please start the backend server on http://localhost:3001*",
         isUser: false,
         timestamp: new Date()
       };
@@ -219,98 +302,65 @@ function App() {
   };
 
   const clearChat = () => {
-    setMessages([
-      {
-        id: 1,
-        text: "Hello! I am your AI assistant. How can I help you today?",
-        isUser: false,
-        timestamp: new Date()
-      }
-    ]);
+    setMessages([]);
+    setChatStarted(false);
+    setSearchBarMoved(false);
+    setIsTransitioning(false);
     setShowMenu(false);
   };
 
   const newChat = () => {
-    setCurrentPage('client');
     setInputValue('');
+    setMessages([]);
+    setChatStarted(false);
+    setSearchBarMoved(false);
+    setIsTransitioning(false);
     setShowMenu(false);
   };
 
-  if (currentPage === 'client') {
-    return (
-      <div className="client-page">
-        {/* Header */}
-        <header className="client-header">
-          <div className="header-content">
-            <div className="logo-section">
-              <img 
-                src="https://hutechsolutions.com/wp-content/uploads/2024/08/hutech-logo-1.svg" 
-                alt="Hutech Solutions" 
-                className="hutech-logo"
-              />
-              <img 
-                src="https://hutechsolutions.com/wp-content/uploads/2024/08/cmmi-level3-logo.svg" 
-                alt="CMMI Level 3" 
-                className="cmmi-logo"
-              />
-            </div>
-            <nav className="nav-menu">
-              <button className="nav-button active">Home</button>
-              <button className="nav-button">Features</button>
-              <button className="nav-button">Services</button>
-              <button className="nav-button">About</button>
-              <button className="nav-button">Contact</button>
-              <button className="nav-button chat-nav-button">💬 Chat</button>
-            </nav>
+  return (
+    <div className={`single-page-app ${searchBarMoved ? 'input-docked' : ''}`} id='body'>
+      {/* Header - Always Visible */}
+      <header className="app-header">
+        <div className="header-content">
+          <div className="logo-section">
+            <img
+              src="https://hutechsolutions.com/wp-content/uploads/2024/08/hutech-logo-1.svg"
+              alt="Hutech Solutions"
+              className="hutech-logo"
+            />
+            <img
+              src="https://hutechsolutions.com/wp-content/uploads/2024/08/cmmi-level3-logo.svg"
+              alt="CMMI Level 3"
+              className="cmmi-logo"
+            />
           </div>
-        </header>
+          <nav className="nav-menu">
+            <button className="nav-button active">Home</button>
+            <button className="nav-button">Features</button>
+            <button className="nav-button">Services</button>
+            <button className="nav-button">About</button>
+            <button className="nav-button">Contact</button>
+            <button className="nav-button chat-nav-button">💬 Chat</button>
+          </nav>
+        </div>
+      </header>
 
-        {/* Main Content */}
-        <main className="client-main">
-          <div className="welcome-section">
-            <h1 className="welcome-title">
-              Hello, this is an <span className="ai-text">AI assistant</span>!
-            </h1>
-            <p className="welcome-subtitle">
-              I will help you find answers to your questions. Here are some examples:
-            </p>
-          </div>
+      {/* Main Content Area */}
+      <main className="main-content">
+        {/* Welcome Section - Slides Away */}
+        <div className={`welcome-section ${isTransitioning ? 'slide-away-left' : ''} ${chatStarted ? 'hidden' : ''}`}>
+          <h1 className="welcome-title">
+            Hello, this is an <span className="ai-text">AI assistant</span>!
+          </h1>
+          <p className="welcome-subtitle">
+            I will help you find answers to your questions. Here are some examples:
+          </p>
+        </div>
 
-          {/* Search Bar */}
-          <div className="client-search-container">
-            <form onSubmit={handleFormSubmit} className="client-search-form">
-              <div className="search-input-wrapper">
-                <input
-                  type="text"
-                  placeholder="🎤 Ask me anything..."
-                  value={inputValue}
-                  onChange={(e) => setInputValue(e.target.value)}
-                  className={`client-search-input ${isSearching ? 'searching' : ''}`}
-                  disabled={isSearching}
-                />
-                <button
-                  type="submit"
-                  className={`search-send-button ${isSearching ? 'searching' : ''}`}
-                  disabled={isSearching || !inputValue.trim()}
-                >
-                  {isSearching ? (
-                    <div className="searching-animation">
-                      <div className="dot"></div>
-                      <div className="dot"></div>
-                      <div className="dot"></div>
-                    </div>
-                  ) : (
-                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth="2" stroke="currentColor" className="w-5 h-5">
-                      <path strokeLinecap="round" strokeLinejoin="round" d="M6 12L3.269 3.126A59.768 59.768 0 0121.485 12 59.77 59.77 0 013.27 20.876L5.999 12zm0 0h7.5" />
-                    </svg>
-                  )}
-                </button>
-              </div>
-            </form>
-          </div>
-
-          {/* Question Cards - Horizontal Scroll */}
-          <div className="question-cards-container">
+        {/* Question Cards - Slide Away */}
+        <div className={`question-cards-container ${isTransitioning ? 'slide-away-right' : ''} ${chatStarted ? 'hidden' : ''}`}>
+          <div className="question-cards-wrapper">
             <div className="question-cards-scroll">
               {questionCards.map((card, index) => (
                 <div
@@ -327,59 +377,59 @@ function App() {
               ))}
             </div>
           </div>
-        </main>
-      </div>
-    );
-  }
+        </div>
 
-  // Chat Page
-  return (
-    <div className="bg-white body" id='body'>
-      {/* Chat History Panel */}
-      <div id="chat-history" className="chat-history-container">
-        {messages.map((message) => (
-          <div key={message.id}>
-            {message.isUser ? (
-              <UserMessage text={message.text} />
-            ) : (
-              <BotMessage message={message} onSuggestionClick={handleSuggestionClick} />
-            )}
-          </div>
-        ))}
-        
-        {isLoading && <LoadingMessage />}
-      </div>
+        {/* Chat History - Fades In */}
+        <div className={`chat-history-container ${chatStarted ? 'visible' : ''}`}>
+          {messages.map((message) => (
+            <div key={message.id}>
+              {message.isUser ? (
+                <UserMessage text={message.text} />
+              ) : (
+                <BotMessage message={message} onSuggestionClick={handleSuggestionClick} />
+              )}
+            </div>
+          ))}
 
-      {/* Chat Input Form with Menu */}
-      <div className="sticky bottom-0 bg-white py-4">
-        <div className="chat-search-container">
-          <form id="chat-form" className="chat-search-form" onSubmit={handleFormSubmit}>
-            <div className="chat-input-wrapper">
+          {isLoading && <LoadingMessage />}
+        </div>
+      </main>
+
+      {/* Search Input - Animated Position */}
+      <div className={`search-input-container ${searchBarMoved ? 'moved' : ''}`}>
+        <div className="search-container-wrapper">
+          <form className="search-form" onSubmit={handleFormSubmit}>
+            <div className="search-input-wrapper">
               <input
-                id="user-input"
                 type="text"
                 placeholder="🎤 Ask me anything..."
                 value={inputValue}
                 onChange={(e) => setInputValue(e.target.value)}
                 disabled={isLoading}
-                className={`chat-search-input ${isLoading ? 'searching' : ''}`}
+                className={`search-input ${isLoading ? 'searching' : ''}`}
               />
 
-              {/* Three Dots Menu Inside Input */}
-              <button
-                type="button"
-                onClick={() => setShowMenu(!showMenu)}
-                className="chat-menu-button-inside"
-              >
-                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth="1.5" stroke="currentColor" className="w-5 h-5">
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M12 6.75a.75.75 0 110-1.5.75.75 0 010 1.5zM12 12.75a.75.75 0 110-1.5.75.75 0 010 1.5zM12 18.75a.75.75 0 110-1.5.75.75 0 010 1.5z" />
-                </svg>
-              </button>
+              {/* Three Dots Menu - Only show after chat started */}
+              {chatStarted && (
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    setShowMenu(!showMenu);
+                  }}
+                  className="menu-button"
+                >
+                  <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth="1.5" stroke="currentColor" className="w-5 h-5">
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M12 6.75a.75.75 0 110-1.5.75.75 0 010 1.5zM12 12.75a.75.75 0 110-1.5.75.75 0 010 1.5zM12 18.75a.75.75 0 110-1.5.75.75 0 010 1.5z" />
+                  </svg>
+                </button>
+              )}
 
               <button
                 type="submit"
                 disabled={isLoading || !inputValue.trim()}
-                className={`chat-send-button ${isLoading ? 'searching' : ''}`}
+                className={`send-button ${isLoading ? 'searching' : ''}`}
               >
                 {isLoading ? (
                   <div className="searching-animation">
@@ -395,7 +445,7 @@ function App() {
               </button>
 
               {showMenu && (
-                <div className="chat-menu-dropdown">
+                <div className="menu-dropdown">
                   <button
                     onClick={newChat}
                     className="menu-item"
@@ -456,9 +506,27 @@ const BotMessage: React.FC<{
         {/* Main Answer */}
         {message.text && (
           <div className="p-4 rounded-xl prose text-gray-800">
-            <div dangerouslySetInnerHTML={{
-              __html: marked(renderIcons(renderTables(preprocessResponse(message.text), response?.tables || []))) as string
-            }} />
+            <div
+              dangerouslySetInnerHTML={{
+                __html: marked(renderIcons(renderTables(preprocessResponse(message.text), response?.tables || []))) as string
+              }}
+              onLoad={(e) => {
+                // Add error handlers to all images in the markdown content
+                const images = (e.target as HTMLElement).querySelectorAll('img');
+                images.forEach(img => {
+                  img.addEventListener('error', () => {
+                    if (img.src !== 'https://hutechsolutions.com/wp-content/uploads/2024/08/hutech-logo-1.svg') {
+                      console.log('Markdown image failed to load, using default Hutech logo:', img.src);
+                      img.src = 'https://hutechsolutions.com/wp-content/uploads/2024/08/hutech-logo-1.svg';
+                      img.style.maxHeight = '4rem';
+                      img.style.objectFit = 'contain';
+                      img.style.backgroundColor = '#f9fafb';
+                      img.style.padding = '0.5rem';
+                    }
+                  });
+                });
+              }}
+            />
           </div>
         )}
 
@@ -529,15 +597,22 @@ const RelatedContentCarousel: React.FC<{ items: RelatedContent[] }> = ({ items }
               <span className="text-xs text-gray-500 font-medium">
                 {new URL(item.url).hostname.replace('www.', '')}
               </span>
-              {item.image && item.image !== "No image found." && (
-                <img 
-                  src={item.image} 
-                  alt={item.title} 
+              {item.image && item.image !== "No image found." ? (
+                <img
+                  src={item.image}
+                  alt={item.title}
                   className="w-full h-20 object-cover rounded-md mb-2"
                   onError={(e) => {
-                    console.error('Image failed to load:', item.image);
-                    (e.target as HTMLElement).style.display = 'none';
+                    console.log('Image failed to load, using default Hutech logo:', item.image);
+                    (e.target as HTMLImageElement).src = 'https://hutechsolutions.com/wp-content/uploads/2024/08/hutech-logo-1.svg';
+                    (e.target as HTMLImageElement).className = "w-full h-12 object-contain rounded-md mb-2 bg-gray-50 p-2";
                   }}
+                />
+              ) : (
+                <img
+                  src="https://hutechsolutions.com/wp-content/uploads/2024/08/hutech-logo-1.svg"
+                  alt="Hutech Solutions"
+                  className="w-full h-12 object-contain rounded-md mb-2 bg-gray-50 p-2"
                 />
               )}
               <h5 className="text-sm font-medium text-gray-800 line-clamp-2">{item.title}</h5>
