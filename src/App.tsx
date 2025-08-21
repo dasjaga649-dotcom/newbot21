@@ -158,15 +158,35 @@ function App() {
     const messageText = query || inputValue.trim();
     if (!messageText) return;
 
-    // Add searching animation
-    setIsSearching(true);
-    
-    // Navigate to chat page
-    setTimeout(() => {
-      setCurrentPage('chat');
-      setIsSearching(false);
-    }, 800);
+    // If first message, start the transition animation
+    if (!chatStarted) {
+      setIsSearching(true);
 
+      // First, move search bar and show chat
+      setTimeout(() => {
+        setCurrentPage('chat');
+        setSearchBarMoved(true);
+        setIsSearching(false);
+        setChatStarted(true);
+      }, 200);
+
+      // Wait for transition to complete before showing message
+      setTimeout(() => {
+        const userMessage: Message = {
+          id: Date.now(),
+          text: messageText,
+          isUser: true,
+          timestamp: new Date()
+        };
+        setMessages(prev => [...prev, userMessage]);
+        setInputValue('');
+        handleBotResponse(messageText);
+      }, 1200);
+
+      return;
+    }
+
+    // For subsequent messages, add immediately
     const userMessage: Message = {
       id: Date.now(),
       text: messageText,
@@ -176,6 +196,10 @@ function App() {
 
     setMessages(prev => [...prev, userMessage]);
     setInputValue('');
+    handleBotResponse(messageText);
+  };
+
+  const handleBotResponse = async (messageText: string) => {
     setIsLoading(true);
 
     try {
