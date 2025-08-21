@@ -207,21 +207,30 @@ function App() {
       if (error instanceof Error) {
         if (error.name === 'AbortError') {
           errorText = "The request timed out. The backend server may be slow or unavailable.";
-        } else if (error.message.includes('Failed to fetch')) {
+          demoResponse = "\n\n**Demo Response:**\nDue to the timeout, I'm providing a demo response. In a live environment, I would search our knowledge base for your question.";
+        } else if (error.message.includes('Failed to fetch') || error.message.includes('fetch')) {
           errorText = "I'm currently in demo mode as the backend server is not available.";
 
-        // Provide demo responses based on the question
-        const lowerQuery = messageText.toLowerCase();
-        if (lowerQuery.includes('founder') || lowerQuery.includes('ceo')) {
-          demoResponse = "\n\n**Demo Response:**\nI'd be happy to tell you about our founder and CEO! However, I need to connect to our database to provide you with the most current information about our leadership team.";
-        } else if (lowerQuery.includes('office') || lowerQuery.includes('location')) {
-          demoResponse = "\n\n**Demo Response:**\nWe have offices in multiple locations. To get the exact addresses and contact information, I need to access our office database.";
-        } else if (lowerQuery.includes('service')) {
-          demoResponse = "\n\n**Demo Response:**\nWe provide a wide range of technology services including software development, consulting, and digital transformation. For detailed service information, I need to connect to our services database.";
+          // Provide demo responses based on the question
+          const lowerQuery = messageText.toLowerCase();
+          if (lowerQuery.includes('founder') || lowerQuery.includes('ceo')) {
+            demoResponse = "\n\n**Demo Response:**\nI'd be happy to tell you about our founder and CEO! However, I need to connect to our database to provide you with the most current information about our leadership team.";
+          } else if (lowerQuery.includes('office') || lowerQuery.includes('location')) {
+            demoResponse = "\n\n**Demo Response:**\nWe have offices in multiple locations. To get the exact addresses and contact information, I need to access our office database.";
+          } else if (lowerQuery.includes('service')) {
+            demoResponse = "\n\n**Demo Response:**\nWe provide a wide range of technology services including software development, consulting, and digital transformation. For detailed service information, I need to connect to our services database.";
+          } else {
+            demoResponse = "\n\n**Demo Response:**\nThank you for your question! In a live environment, I would search our knowledge base to provide you with accurate, up-to-date information.";
+          }
         } else {
-          demoResponse = "\n\n**Demo Response:**\nThank you for your question! In a live environment, I would search our knowledge base to provide you with accurate, up-to-date information.";
+          // Handle other types of errors
+          errorText = "I'm currently in demo mode due to a connection issue.";
+          demoResponse = "\n\n**Demo Response:**\nThere was an unexpected error. In a live environment, I would provide you with accurate information from our knowledge base.";
         }
-        }
+      } else {
+        // Handle non-Error objects
+        errorText = "I'm currently in demo mode due to an unexpected issue.";
+        demoResponse = "\n\n**Demo Response:**\nSomething unexpected happened. In a live environment, I would search our knowledge base for your question.";
       }
 
       const errorMessage: Message = {
