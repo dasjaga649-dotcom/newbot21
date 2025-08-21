@@ -9,6 +9,8 @@
           padding: 0;
           /* Reserve space for scrollbar so content doesn't hide under it */
           scrollbar-gutter: stable both-edges;
+          overflow-x: hidden;
+          position: relative;
         }
 
         /* Add safe bottom space when input is docked so messages don't hide behind it */
