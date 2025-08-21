@@ -648,6 +648,15 @@ const SuggestionsSection: React.FC<{
 };
 
 // Utility functions
+const handleImageError = (e: React.SyntheticEvent<HTMLImageElement, Event>) => {
+  const img = e.target as HTMLImageElement;
+  if (img.src !== 'https://hutechsolutions.com/wp-content/uploads/2024/08/hutech-logo-1.svg') {
+    console.log('Image failed to load, using default Hutech logo:', img.src);
+    img.src = 'https://hutechsolutions.com/wp-content/uploads/2024/08/hutech-logo-1.svg';
+    img.className = img.className.replace('h-20 object-cover', 'h-12 object-contain bg-gray-50 p-2');
+  }
+};
+
 const renderTables = (answer: string, tables: Table[]): string => {
   if (!tables || tables.length === 0) {
     return answer;
