@@ -318,163 +318,118 @@ function App() {
     setShowMenu(false);
   };
 
-  if (currentPage === 'client') {
-    return (
-      <div className="client-page">
-        {/* Header */}
-        <header className="client-header">
-          <div className="header-content">
-            <div className="logo-section">
-              <img 
-                src="https://hutechsolutions.com/wp-content/uploads/2024/08/hutech-logo-1.svg" 
-                alt="Hutech Solutions" 
-                className="hutech-logo"
-              />
-              <img 
-                src="https://hutechsolutions.com/wp-content/uploads/2024/08/cmmi-level3-logo.svg" 
-                alt="CMMI Level 3" 
-                className="cmmi-logo"
-              />
-            </div>
-            <nav className="nav-menu">
-              <button className="nav-button active">Home</button>
-              <button className="nav-button">Features</button>
-              <button className="nav-button">Services</button>
-              <button className="nav-button">About</button>
-              <button className="nav-button">Contact</button>
-              <button className="nav-button chat-nav-button">💬 Chat</button>
-            </nav>
-          </div>
-        </header>
-
-        {/* Main Content */}
-        <main className="client-main">
-          <div className="welcome-section">
-            <h1 className="welcome-title">
-              Hello, this is an <span className="ai-text">AI assistant</span>!
-            </h1>
-            <p className="welcome-subtitle">
-              I will help you find answers to your questions. Here are some examples:
-            </p>
-          </div>
-
-          {/* Search Bar */}
-          <div className="client-search-container">
-            <form onSubmit={handleFormSubmit} className="client-search-form">
-              <div className="search-input-wrapper">
-                <input
-                  type="text"
-                  placeholder="🎤 Ask me anything..."
-                  value={inputValue}
-                  onChange={(e) => setInputValue(e.target.value)}
-                  className={`client-search-input ${isSearching ? 'searching' : ''}`}
-                  disabled={isSearching}
-                />
-                <button
-                  type="submit"
-                  className={`search-send-button ${isSearching ? 'searching' : ''}`}
-                  disabled={isSearching || !inputValue.trim()}
-                >
-                  {isSearching ? (
-                    <div className="searching-animation">
-                      <div className="dot"></div>
-                      <div className="dot"></div>
-                      <div className="dot"></div>
-                    </div>
-                  ) : (
-                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth="2" stroke="currentColor" className="w-5 h-5">
-                      <path strokeLinecap="round" strokeLinejoin="round" d="M6 12L3.269 3.126A59.768 59.768 0 0121.485 12 59.77 59.77 0 013.27 20.876L5.999 12zm0 0h7.5" />
-                    </svg>
-                  )}
-                </button>
-              </div>
-            </form>
-          </div>
-
-          {/* Question Cards - Horizontal Scroll */}
-          <div className="question-cards-container">
-            <div className="question-cards-wrapper">
-              <div className="question-cards-scroll">
-                {questionCards.map((card, index) => (
-                  <div
-                    key={index}
-                    className="question-card-horizontal"
-                    onClick={() => handleCardClick(card)}
-                  >
-                    <div className="card-icon">{card.icon}</div>
-                    <div className="card-content">
-                      <h3 className="card-title">{card.title}</h3>
-                      <p className="card-description">{card.description}</p>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
-        </main>
-      </div>
-    );
-  }
-
-  // Chat Page
   return (
-    <div className={`bg-white body ${searchBarMoved ? 'input-docked' : ''}`} id='body'>
-      {/* Chat History Panel */}
-      <div id="chat-history" className={`chat-history-container ${chatStarted ? 'visible' : ''}`}>
-        {!chatStarted && (
-          <div className="flex items-start justify-center initial-message">
-            <div className="max-w-3xl w-full p-4 prose text-gray-800">
-              <p>Hello! I am your AI assistant. How can I help you today?</p>
+    <div className={`single-page-app ${searchBarMoved ? 'input-docked' : ''}`} id='body'>
+      {/* Header - Always Visible */}
+      <header className="app-header">
+        <div className="header-content">
+          <div className="logo-section">
+            <img
+              src="https://hutechsolutions.com/wp-content/uploads/2024/08/hutech-logo-1.svg"
+              alt="Hutech Solutions"
+              className="hutech-logo"
+            />
+            <img
+              src="https://hutechsolutions.com/wp-content/uploads/2024/08/cmmi-level3-logo.svg"
+              alt="CMMI Level 3"
+              className="cmmi-logo"
+            />
+          </div>
+          <nav className="nav-menu">
+            <button className="nav-button active">Home</button>
+            <button className="nav-button">Features</button>
+            <button className="nav-button">Services</button>
+            <button className="nav-button">About</button>
+            <button className="nav-button">Contact</button>
+            <button className="nav-button chat-nav-button">💬 Chat</button>
+          </nav>
+        </div>
+      </header>
+
+      {/* Main Content Area */}
+      <main className="main-content">
+        {/* Welcome Section - Slides Away */}
+        <div className={`welcome-section ${isTransitioning ? 'slide-away-left' : ''} ${chatStarted ? 'hidden' : ''}`}>
+          <h1 className="welcome-title">
+            Hello, this is an <span className="ai-text">AI assistant</span>!
+          </h1>
+          <p className="welcome-subtitle">
+            I will help you find answers to your questions. Here are some examples:
+          </p>
+        </div>
+
+        {/* Question Cards - Slide Away */}
+        <div className={`question-cards-container ${isTransitioning ? 'slide-away-right' : ''} ${chatStarted ? 'hidden' : ''}`}>
+          <div className="question-cards-wrapper">
+            <div className="question-cards-scroll">
+              {questionCards.map((card, index) => (
+                <div
+                  key={index}
+                  className="question-card-horizontal"
+                  onClick={() => handleCardClick(card)}
+                >
+                  <div className="card-icon">{card.icon}</div>
+                  <div className="card-content">
+                    <h3 className="card-title">{card.title}</h3>
+                    <p className="card-description">{card.description}</p>
+                  </div>
+                </div>
+              ))}
             </div>
           </div>
-        )}
-        {messages.map((message) => (
-          <div key={message.id}>
-            {message.isUser ? (
-              <UserMessage text={message.text} />
-            ) : (
-              <BotMessage message={message} onSuggestionClick={handleSuggestionClick} />
-            )}
-          </div>
-        ))}
+        </div>
 
-        {isLoading && <LoadingMessage />}
-      </div>
+        {/* Chat History - Fades In */}
+        <div className={`chat-history-container ${chatStarted ? 'visible' : ''}`}>
+          {messages.map((message) => (
+            <div key={message.id}>
+              {message.isUser ? (
+                <UserMessage text={message.text} />
+              ) : (
+                <BotMessage message={message} onSuggestionClick={handleSuggestionClick} />
+              )}
+            </div>
+          ))}
 
-      {/* Chat Input Form with Menu - Animated */}
-      <div className={`chat-input-container ${searchBarMoved ? 'moved' : ''}`}>
-        <div className="chat-search-container">
-          <form id="chat-form" className="chat-search-form" onSubmit={handleFormSubmit}>
-            <div className="chat-input-wrapper">
+          {isLoading && <LoadingMessage />}
+        </div>
+      </main>
+
+      {/* Search Input - Animated Position */}
+      <div className={`search-input-container ${searchBarMoved ? 'moved' : ''}`}>
+        <div className="search-container-wrapper">
+          <form className="search-form" onSubmit={handleFormSubmit}>
+            <div className="search-input-wrapper">
               <input
-                id="user-input"
                 type="text"
                 placeholder="🎤 Ask me anything..."
                 value={inputValue}
                 onChange={(e) => setInputValue(e.target.value)}
                 disabled={isLoading}
-                className={`chat-search-input ${isLoading ? 'searching' : ''}`}
+                className={`search-input ${isLoading ? 'searching' : ''}`}
               />
 
-              {/* Three Dots Menu Inside Input */}
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.preventDefault();
-                  e.stopPropagation();
-                  setShowMenu(!showMenu);
-                }}
-                className="chat-menu-button-inside"
-              >
-                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth="1.5" stroke="currentColor" className="w-5 h-5">
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M12 6.75a.75.75 0 110-1.5.75.75 0 010 1.5zM12 12.75a.75.75 0 110-1.5.75.75 0 010 1.5zM12 18.75a.75.75 0 110-1.5.75.75 0 010 1.5z" />
-                </svg>
-              </button>
+              {/* Three Dots Menu - Only show after chat started */}
+              {chatStarted && (
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    setShowMenu(!showMenu);
+                  }}
+                  className="menu-button"
+                >
+                  <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth="1.5" stroke="currentColor" className="w-5 h-5">
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M12 6.75a.75.75 0 110-1.5.75.75 0 010 1.5zM12 12.75a.75.75 0 110-1.5.75.75 0 010 1.5zM12 18.75a.75.75 0 110-1.5.75.75 0 010 1.5z" />
+                  </svg>
+                </button>
+              )}
 
               <button
                 type="submit"
                 disabled={isLoading || !inputValue.trim()}
-                className={`chat-send-button ${isLoading ? 'searching' : ''}`}
+                className={`send-button ${isLoading ? 'searching' : ''}`}
               >
                 {isLoading ? (
                   <div className="searching-animation">
@@ -490,7 +445,7 @@ function App() {
               </button>
 
               {showMenu && (
-                <div className="chat-menu-dropdown">
+                <div className="menu-dropdown">
                   <button
                     onClick={newChat}
                     className="menu-item"
