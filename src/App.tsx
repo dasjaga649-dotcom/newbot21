@@ -152,13 +152,20 @@ function App() {
     setIsLoading(true);
 
     try {
+      // Check if we can reach the backend
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 5000); // 5 second timeout
+
       const response = await fetch('http://localhost:3001/query', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({ query: messageText }),
+        signal: controller.signal
       });
+
+      clearTimeout(timeoutId);
 
       if (!response.ok) {
         const errorText = await response.text();
@@ -167,7 +174,7 @@ function App() {
 
       const data = await response.text();
       let botResponse: BotResponse;
-      
+
       try {
         const jsonResponse = JSON.parse(data);
         if (jsonResponse.response) {
@@ -190,9 +197,32 @@ function App() {
       setMessages(prev => [...prev, botMessage]);
     } catch (error) {
       console.error('Error sending message:', error);
+
+      // Provide a more helpful error message and demo response
+      let errorText = "I'm currently in demo mode as the backend server is not available.";
+      let demoResponse = "";
+
+      if (error.name === 'AbortError') {
+        errorText = "The request timed out. The backend server may be slow or unavailable.";
+      } else if (error.message.includes('Failed to fetch')) {
+        errorText = "I'm currently in demo mode as the backend server is not available.";
+
+        // Provide demo responses based on the question
+        const lowerQuery = messageText.toLowerCase();
+        if (lowerQuery.includes('founder') || lowerQuery.includes('ceo')) {
+          demoResponse = "\n\n**Demo Response:**\nI'd be happy to tell you about our founder and CEO! However, I need to connect to our database to provide you with the most current information about our leadership team.";
+        } else if (lowerQuery.includes('office') || lowerQuery.includes('location')) {
+          demoResponse = "\n\n**Demo Response:**\nWe have offices in multiple locations. To get the exact addresses and contact information, I need to access our office database.";
+        } else if (lowerQuery.includes('service')) {
+          demoResponse = "\n\n**Demo Response:**\nWe provide a wide range of technology services including software development, consulting, and digital transformation. For detailed service information, I need to connect to our services database.";
+        } else {
+          demoResponse = "\n\n**Demo Response:**\nThank you for your question! In a live environment, I would search our knowledge base to provide you with accurate, up-to-date information.";
+        }
+      }
+
       const errorMessage: Message = {
         id: Date.now() + 1,
-        text: "Sorry, I'm having trouble connecting to the server. Please make sure your backend is running on http://localhost:3001",
+        text: errorText + demoResponse + "\n\n*To enable full functionality, please start the backend server on http://localhost:3001*",
         isUser: false,
         timestamp: new Date()
       };
