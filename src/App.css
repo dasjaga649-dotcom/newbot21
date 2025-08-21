@@ -29,6 +29,17 @@
           max-width: 800px;
           padding-left: 1rem;
           padding-right: 1rem;
+          transition: opacity 1s ease-in-out;
+          opacity: 0;
+        }
+
+        .chat-history-container.visible {
+          opacity: 1;
+        }
+
+        .initial-message {
+          opacity: 1;
+          transition: opacity 0.5s ease-in-out;
         }
 
         /* Main chat history container */
