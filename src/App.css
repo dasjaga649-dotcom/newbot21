@@ -593,6 +593,28 @@
           }
         }
 
+        /* Animated Chat Input Container */
+        .chat-input-container {
+          position: fixed;
+          bottom: 50vh;
+          left: 50%;
+          transform: translate(-50%, -50%);
+          width: 100%;
+          max-width: 56rem;
+          padding-left: 1rem;
+          padding-right: 1rem;
+          transition: bottom 1s ease-in-out, transform 1s ease-in-out, padding-bottom 1s ease-in-out;
+          z-index: 10;
+          background: transparent;
+        }
+
+        .chat-input-container.moved {
+          bottom: 0;
+          left: 50%;
+          transform: translate(-50%, 0);
+          padding-bottom: 1rem;
+        }
+
         /* CHAT PAGE SEARCH STYLES - 50% width */
         .chat-search-container {
           display: flex;
