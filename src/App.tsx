@@ -202,10 +202,11 @@ function App() {
       let errorText = "I'm currently in demo mode as the backend server is not available.";
       let demoResponse = "";
 
-      if (error.name === 'AbortError') {
-        errorText = "The request timed out. The backend server may be slow or unavailable.";
-      } else if (error.message.includes('Failed to fetch')) {
-        errorText = "I'm currently in demo mode as the backend server is not available.";
+      if (error instanceof Error) {
+        if (error.name === 'AbortError') {
+          errorText = "The request timed out. The backend server may be slow or unavailable.";
+        } else if (error.message.includes('Failed to fetch')) {
+          errorText = "I'm currently in demo mode as the backend server is not available.";
 
         // Provide demo responses based on the question
         const lowerQuery = messageText.toLowerCase();
@@ -217,6 +218,7 @@ function App() {
           demoResponse = "\n\n**Demo Response:**\nWe provide a wide range of technology services including software development, consulting, and digital transformation. For detailed service information, I need to connect to our services database.";
         } else {
           demoResponse = "\n\n**Demo Response:**\nThank you for your question! In a live environment, I would search our knowledge base to provide you with accurate, up-to-date information.";
+        }
         }
       }
 
@@ -666,15 +668,6 @@ const SuggestionsSection: React.FC<{
 };
 
 // Utility functions
-const handleImageError = (e: React.SyntheticEvent<HTMLImageElement, Event>) => {
-  const img = e.target as HTMLImageElement;
-  if (img.src !== 'https://hutechsolutions.com/wp-content/uploads/2024/08/hutech-logo-1.svg') {
-    console.log('Image failed to load, using default Hutech logo:', img.src);
-    img.src = 'https://hutechsolutions.com/wp-content/uploads/2024/08/hutech-logo-1.svg';
-    img.className = img.className.replace('h-20 object-cover', 'h-12 object-contain bg-gray-50 p-2');
-  }
-};
-
 const renderTables = (answer: string, tables: Table[]): string => {
   if (!tables || tables.length === 0) {
     return answer;
