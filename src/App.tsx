@@ -152,9 +152,11 @@ function App() {
     setIsLoading(true);
 
     try {
-      // Check if we can reach the backend
+      // Check if we can reach the backend with a reasonable timeout
       const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 5000); // 5 second timeout
+      const timeoutId = setTimeout(() => {
+        controller.abort();
+      }, 10000); // 10 second timeout
 
       const response = await fetch('http://localhost:3001/query', {
         method: 'POST',
