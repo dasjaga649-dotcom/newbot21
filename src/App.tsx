@@ -152,22 +152,13 @@ function App() {
     setIsLoading(true);
 
     try {
-      // Check if we can reach the backend with a reasonable timeout
-      const controller = new AbortController();
-      const timeoutId = setTimeout(() => {
-        controller.abort();
-      }, 10000); // 10 second timeout
-
       const response = await fetch('http://localhost:3001/query', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify({ query: messageText }),
-        signal: controller.signal
+        body: JSON.stringify({ query: messageText })
       });
-
-      clearTimeout(timeoutId);
 
       if (!response.ok) {
         const errorText = await response.text();
