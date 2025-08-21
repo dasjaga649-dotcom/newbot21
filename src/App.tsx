@@ -161,20 +161,21 @@ function App() {
     // If first message, start the transition animation
     if (!chatStarted) {
       setIsSearching(true);
+      setIsTransitioning(true);
 
-      // First, move search bar and show chat
+      // Start animations: slide away content and move search bar
       setTimeout(() => {
-        setCurrentPage('chat');
+        setSearchBarMoved(true);
         setIsSearching(false);
       }, 300);
 
-      // Start moving search bar after page transition
+      // Complete transition and show chat
       setTimeout(() => {
-        setSearchBarMoved(true);
         setChatStarted(true);
-      }, 600);
+        setIsTransitioning(false);
+      }, 1200);
 
-      // Wait for transition to complete before showing message
+      // Add user message after transition
       setTimeout(() => {
         const userMessage: Message = {
           id: Date.now(),
@@ -185,7 +186,7 @@ function App() {
         setMessages(prev => [...prev, userMessage]);
         setInputValue('');
         handleBotResponse(messageText);
-      }, 1800);
+      }, 1500);
 
       return;
     }
