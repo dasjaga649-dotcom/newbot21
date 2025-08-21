@@ -305,15 +305,16 @@ function App() {
     setMessages([]);
     setChatStarted(false);
     setSearchBarMoved(false);
+    setIsTransitioning(false);
     setShowMenu(false);
   };
 
   const newChat = () => {
-    setCurrentPage('client');
     setInputValue('');
     setMessages([]);
     setChatStarted(false);
     setSearchBarMoved(false);
+    setIsTransitioning(false);
     setShowMenu(false);
   };
 
