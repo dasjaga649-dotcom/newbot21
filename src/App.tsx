@@ -297,20 +297,18 @@ function App() {
   };
 
   const clearChat = () => {
-    setMessages([
-      {
-        id: 1,
-        text: "Hello! I am your AI assistant. How can I help you today?",
-        isUser: false,
-        timestamp: new Date()
-      }
-    ]);
+    setMessages([]);
+    setChatStarted(false);
+    setSearchBarMoved(false);
     setShowMenu(false);
   };
 
   const newChat = () => {
     setCurrentPage('client');
     setInputValue('');
+    setMessages([]);
+    setChatStarted(false);
+    setSearchBarMoved(false);
     setShowMenu(false);
   };
 
