@@ -91,17 +91,17 @@ function App() {
 
   // Auto-scroll to bottom when new messages are added
   useEffect(() => {
-    if (currentPage === 'chat') {
+    if (currentPage === 'chat' && chatStarted && messages.length > 0) {
       const scrollToBottom = () => {
         window.scrollTo({
           top: document.body.scrollHeight,
           behavior: 'smooth'
         });
       };
-      // Small delay to ensure DOM is updated
-      setTimeout(scrollToBottom, 100);
+      // Small delay to ensure DOM is updated and transition completed
+      setTimeout(scrollToBottom, 200);
     }
-  }, [messages, currentPage]);
+  }, [messages, currentPage, chatStarted]);
 
   const questionCards: QuestionCard[] = [
     {
