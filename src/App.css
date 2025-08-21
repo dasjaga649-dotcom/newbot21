@@ -790,6 +790,13 @@
           width: 50%;
           max-width: 600px;
           min-width: 400px;
+          transition: width 0.8s ease-in-out, max-width 0.8s ease-in-out;
+        }
+
+        .search-input-container.moved .search-form {
+          width: 50%;
+          max-width: 800px;
+          min-width: 400px;
         }
 
         .search-input-wrapper {
