@@ -561,15 +561,22 @@ const RelatedContentCarousel: React.FC<{ items: RelatedContent[] }> = ({ items }
               <span className="text-xs text-gray-500 font-medium">
                 {new URL(item.url).hostname.replace('www.', '')}
               </span>
-              {item.image && item.image !== "No image found." && (
-                <img 
-                  src={item.image} 
-                  alt={item.title} 
+              {item.image && item.image !== "No image found." ? (
+                <img
+                  src={item.image}
+                  alt={item.title}
                   className="w-full h-20 object-cover rounded-md mb-2"
                   onError={(e) => {
-                    console.error('Image failed to load:', item.image);
-                    (e.target as HTMLElement).style.display = 'none';
+                    console.log('Image failed to load, using default Hutech logo:', item.image);
+                    (e.target as HTMLImageElement).src = 'https://hutechsolutions.com/wp-content/uploads/2024/08/hutech-logo-1.svg';
+                    (e.target as HTMLImageElement).className = "w-full h-12 object-contain rounded-md mb-2 bg-gray-50 p-2";
                   }}
+                />
+              ) : (
+                <img
+                  src="https://hutechsolutions.com/wp-content/uploads/2024/08/hutech-logo-1.svg"
+                  alt="Hutech Solutions"
+                  className="w-full h-12 object-contain rounded-md mb-2 bg-gray-50 p-2"
                 />
               )}
               <h5 className="text-sm font-medium text-gray-800 line-clamp-2">{item.title}</h5>
