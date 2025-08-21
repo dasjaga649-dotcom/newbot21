@@ -61,6 +61,8 @@ function App() {
   const [currentPage, setCurrentPage] = useState<'client' | 'chat'>('client');
   const [isSearching, setIsSearching] = useState(false);
   const [showMenu, setShowMenu] = useState(false);
+  const [chatStarted, setChatStarted] = useState(false);
+  const [searchBarMoved, setSearchBarMoved] = useState(false);
 
   // Handle click outside to close menu
   useEffect(() => {
@@ -412,7 +414,7 @@ function App() {
               <input
                 id="user-input"
                 type="text"
-                placeholder="�� Ask me anything..."
+                placeholder="🎤 Ask me anything..."
                 value={inputValue}
                 onChange={(e) => setInputValue(e.target.value)}
                 disabled={isLoading}
