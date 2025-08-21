@@ -414,9 +414,16 @@ function App() {
 
   // Chat Page
   return (
-    <div className="bg-white body" id='body'>
+    <div className={`bg-white body ${searchBarMoved ? 'input-docked' : ''}`} id='body'>
       {/* Chat History Panel */}
-      <div id="chat-history" className="chat-history-container">
+      <div id="chat-history" className={`chat-history-container ${chatStarted ? 'visible' : ''}`}>
+        {!chatStarted && (
+          <div className="flex items-start justify-center initial-message">
+            <div className="max-w-3xl w-full p-4 prose text-gray-800">
+              <p>Hello! I am your AI assistant. How can I help you today?</p>
+            </div>
+          </div>
+        )}
         {messages.map((message) => (
           <div key={message.id}>
             {message.isUser ? (
@@ -426,12 +433,12 @@ function App() {
             )}
           </div>
         ))}
-        
+
         {isLoading && <LoadingMessage />}
       </div>
 
-      {/* Chat Input Form with Menu */}
-      <div className="sticky bottom-0 bg-white py-4">
+      {/* Chat Input Form with Menu - Animated */}
+      <div className={`chat-input-container ${searchBarMoved ? 'moved' : ''}`}>
         <div className="chat-search-container">
           <form id="chat-form" className="chat-search-form" onSubmit={handleFormSubmit}>
             <div className="chat-input-wrapper">
