@@ -165,10 +165,14 @@ function App() {
       // First, move search bar and show chat
       setTimeout(() => {
         setCurrentPage('chat');
-        setSearchBarMoved(true);
         setIsSearching(false);
+      }, 300);
+
+      // Start moving search bar after page transition
+      setTimeout(() => {
+        setSearchBarMoved(true);
         setChatStarted(true);
-      }, 200);
+      }, 600);
 
       // Wait for transition to complete before showing message
       setTimeout(() => {
@@ -181,7 +185,7 @@ function App() {
         setMessages(prev => [...prev, userMessage]);
         setInputValue('');
         handleBotResponse(messageText);
-      }, 1200);
+      }, 1800);
 
       return;
     }
