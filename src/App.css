@@ -625,6 +625,10 @@
           display: flex;
           justify-content: center;
           width: 100%;
+          background: rgba(255, 255, 255, 0.8);
+          backdrop-filter: blur(8px);
+          border-radius: 2.5rem;
+          padding: 0.5rem;
         }
 
         .chat-search-form {
