@@ -1,3 +1,159 @@
+/* Single Page App Layout */
+        .single-page-app {
+          font-family: 'Inter', sans-serif;
+          background-color: #ffffff;
+          min-height: 100vh;
+          margin: 0;
+          padding: 0;
+          overflow-x: hidden;
+          position: relative;
+        }
+
+        .app-header {
+          background: white;
+          border-bottom: 1px solid #e5e7eb;
+          padding: 1rem 0;
+          position: sticky;
+          top: 0;
+          z-index: 100;
+        }
+
+        .header-content {
+          max-width: 1200px;
+          margin: 0 auto;
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          padding: 0 2rem;
+        }
+
+        .logo-section {
+          display: flex;
+          align-items: center;
+          gap: 1rem;
+        }
+
+        .hutech-logo {
+          height: 40px;
+          width: auto;
+        }
+
+        .cmmi-logo {
+          height: 35px;
+          width: auto;
+        }
+
+        .nav-menu {
+          display: flex;
+          align-items: center;
+          gap: 0.5rem;
+        }
+
+        .nav-button {
+          color: #4b5563;
+          background: white;
+          border: 1px solid #e5e7eb;
+          font-weight: 500;
+          font-size: 0.875rem;
+          padding: 0.5rem 1rem;
+          border-radius: 0.5rem;
+          cursor: pointer;
+          transition: all 0.2s ease-in-out;
+        }
+
+        .nav-button:hover {
+          color: #2563eb;
+          border-color: #2563eb;
+          background-color: #eff6ff;
+        }
+
+        .nav-button.active {
+          color: #2563eb;
+          background-color: #eff6ff;
+          border-color: #2563eb;
+        }
+
+        .chat-nav-button {
+          background: #2563eb !important;
+          color: white !important;
+          border-color: #2563eb !important;
+        }
+
+        .chat-nav-button:hover {
+          background: #1d4ed8 !important;
+          transform: translateY(-1px);
+          box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+        }
+
+        .main-content {
+          flex: 1;
+          position: relative;
+          min-height: calc(100vh - 80px);
+          display: flex;
+          flex-direction: column;
+          justify-content: center;
+          align-items: center;
+          padding: 2rem;
+        }
+
+        /* Welcome Section Animations */
+        .welcome-section {
+          text-align: center;
+          margin-bottom: 2rem;
+          transition: transform 1s ease-in-out, opacity 1s ease-in-out;
+          transform: translateX(0);
+          opacity: 1;
+        }
+
+        .welcome-section.slide-away-left {
+          transform: translateX(-100vw);
+          opacity: 0;
+        }
+
+        .welcome-section.hidden {
+          display: none;
+        }
+
+        .welcome-title {
+          font-size: 2.5rem;
+          font-weight: 700;
+          color: #1f2937;
+          margin-bottom: 1rem;
+        }
+
+        .ai-text {
+          background: linear-gradient(45deg, #06b6d4, #3b82f6);
+          -webkit-background-clip: text;
+          -webkit-text-fill-color: transparent;
+          background-clip: text;
+        }
+
+        .welcome-subtitle {
+          font-size: 1.125rem;
+          color: #6b7280;
+          margin-bottom: 0;
+        }
+
+        /* Question Cards Animations */
+        .question-cards-container {
+          margin-top: 1rem;
+          width: 100%;
+          display: flex;
+          justify-content: center;
+          transition: transform 1s ease-in-out, opacity 1s ease-in-out;
+          transform: translateX(0);
+          opacity: 1;
+        }
+
+        .question-cards-container.slide-away-right {
+          transform: translateX(100vw);
+          opacity: 0;
+        }
+
+        .question-cards-container.hidden {
+          display: none;
+        }
+
 /* General body and typography styles */
         #body {
           font-family: 'Inter', sans-serif;
