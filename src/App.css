@@ -63,6 +63,11 @@
           object-fit: contain;
         }
 
+        .prose img[src=""], .prose img:not([src]) {
+          content: url('https://hutechsolutions.com/wp-content/uploads/2024/08/hutech-logo-1.svg');
+          max-height: 4rem;
+        }
+
         .prose a {
           color: #4f46e5;
           text-decoration: underline;
