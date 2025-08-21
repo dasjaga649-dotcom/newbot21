@@ -7,6 +7,13 @@
           min-height: 100vh;
           margin: 0;
           padding: 0;
+          /* Reserve space for scrollbar so content doesn't hide under it */
+          scrollbar-gutter: stable both-edges;
+        }
+
+        /* Add safe bottom space when input is docked so messages don't hide behind it */
+        #body.input-docked .chat-history-container {
+          padding-bottom: 6.5rem;
         }
 
         /* Chat History Container - 50% width */
