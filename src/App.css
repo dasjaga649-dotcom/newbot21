@@ -827,6 +827,11 @@
             min-width: 280px;
           }
 
+          .question-cards-wrapper {
+            width: 90%;
+            min-width: 280px;
+          }
+
           .card-icon {
             width: 1.75rem;
             height: 1.75rem;
