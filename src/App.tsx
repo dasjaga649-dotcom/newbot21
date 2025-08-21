@@ -311,20 +311,22 @@ function App() {
 
           {/* Question Cards - Horizontal Scroll */}
           <div className="question-cards-container">
-            <div className="question-cards-scroll">
-              {questionCards.map((card, index) => (
-                <div
-                  key={index}
-                  className="question-card-horizontal"
-                  onClick={() => handleCardClick(card)}
-                >
-                  <div className="card-icon">{card.icon}</div>
-                  <div className="card-content">
-                    <h3 className="card-title">{card.title}</h3>
-                    <p className="card-description">{card.description}</p>
+            <div className="question-cards-wrapper">
+              <div className="question-cards-scroll">
+                {questionCards.map((card, index) => (
+                  <div
+                    key={index}
+                    className="question-card-horizontal"
+                    onClick={() => handleCardClick(card)}
+                  >
+                    <div className="card-icon">{card.icon}</div>
+                    <div className="card-content">
+                      <h3 className="card-title">{card.title}</h3>
+                      <p className="card-description">{card.description}</p>
+                    </div>
                   </div>
-                </div>
-              ))}
+                ))}
+              </div>
             </div>
           </div>
         </main>
