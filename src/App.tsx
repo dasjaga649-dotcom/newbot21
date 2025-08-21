@@ -91,7 +91,7 @@ function App() {
 
   // Auto-scroll to bottom when new messages are added
   useEffect(() => {
-    if (currentPage === 'chat' && chatStarted && messages.length > 0) {
+    if (chatStarted && messages.length > 0) {
       const scrollToBottom = () => {
         window.scrollTo({
           top: document.body.scrollHeight,
@@ -101,7 +101,7 @@ function App() {
       // Small delay to ensure DOM is updated and transition completed
       setTimeout(scrollToBottom, 200);
     }
-  }, [messages, currentPage, chatStarted]);
+  }, [messages, chatStarted]);
 
   const questionCards: QuestionCard[] = [
     {
